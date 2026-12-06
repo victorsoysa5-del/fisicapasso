@@ -11,7 +11,7 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const { imageBase64, mimeType, etapaAtual = 1, historicoPassos = [], duvidaAluno = "" } = req.body;
+    const { imageBase64, mimeType, etapaAtual = 1, historicoPassos = [], duvidaAluno = "" } = req.body || {};
 
     if (!imageBase64) {
       return res.status(400).json({ error: "Nenhuma imagem foi enviada." });
@@ -59,7 +59,7 @@ Responda ESTRITAMENTE neste formato JSON:
 `;
 
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey.trim())}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -85,7 +85,21 @@ Responda ESTRITAMENTE neste formato JSON:
       }
     );
 
-    const data = await response.json();
+    const responseBodyText = await response.text();
+    if (!responseBodyText) {
+      return res.status(502).json({
+        error: `A API do Gemini retornou uma resposta vazia (HTTP ${response.status}).`
+      });
+    }
+
+    let data;
+    try {
+      data = JSON.parse(responseBodyText);
+    } catch (e) {
+      return res.status(502).json({
+        error: `Resposta inesperada da API (HTTP ${response.status}): ${responseBodyText.slice(0, 180)}`
+      });
+    }
 
     if (!response.ok) {
       return res.status(response.status).json({
@@ -95,10 +109,24 @@ Responda ESTRITAMENTE neste formato JSON:
 
     const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
     if (!rawText) {
-      return res.status(502).json({ error: "A IA não retornou uma análise válida." });
+      return res.status(502).json({ error: "A IA não retornou texto na análise. Tente fotografar mais de perto." });
     }
 
-    const parsed = JSON.parse(rawText);
+    const cleanedText = rawText
+      .replace(/^```json\s*/i, "")
+      .replace(/^```\s*/i, "")
+      .replace(/\s*```$/i, "")
+      .trim();
+
+    let parsed;
+    try {
+      parsed = JSON.parse(cleanedText);
+    } catch (e) {
+      return res.status(502).json({
+        error: "A IA devolveu um formato incompleto. Toque em 'Tentar novamente'."
+      });
+    }
+
     return res.status(200).json(parsed);
   } catch (err) {
     return res.status(500).json({
