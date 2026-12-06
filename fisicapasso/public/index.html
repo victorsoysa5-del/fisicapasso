@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2563eb" />
+  <title>FísicaPasso • Tutor de Caderno</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .katex { font-size: 1.08em; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800">
+
+  <!-- Cabeçalho -->
+  <header class="bg-slate-900 text-white px-4 py-3.5 shadow-md sticky top-0 z-20">
+    <div class="max-w-lg mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center font-bold text-lg shadow">
+          Φ
+        </div>
+        <div>
+          <h1 class="font-bold text-base leading-tight">FísicaPasso</h1>
+          <p class="text-xs text-slate-400">Monitor de resolução no caderno</p>
+        </div>
+      </div>
+      <button id="btnNovo" onclick="reiniciarApp()" class="hidden text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-lg font-medium">
+        Nova Foto
+      </button>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-1 max-w-lg w-full mx-auto px-4 py-5 space-y-5">
+
+    <!-- Tela Inicial de Captura -->
+    <section id="telaCaptura" class="space-y-4">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+        <span class="inline-block text-xs font-semibold uppercase tracking-wider text-blue-600 bg-blue-50 px-2.5 py-1 rounded-md">
+          Como funciona
+        </span>
+        <h2 class="text-lg font-bold text-slate-900">
+          Fotografe sua tentativa no caderno
+        </h2>
+        <p class="text-sm text-slate-600 leading-relaxed">
+          Enquadre o enunciado e o que você já começou a escrever. O tutor analisa seu raciocínio e libera <strong>apenas um passo por vez</strong> mediante desafios rápidos.
+        </p>
+
+        <div class="pt-2 space-y-2.5">
+          <label class="w-full flex items-center justify-center gap-2.5 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold py-3.5 px-4 rounded-xl shadow-sm cursor-pointer transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+              <circle cx="12" cy="13" r="3"/>
+            </svg>
+            <span>Fotografar Caderno</span>
+            <input type="file" accept="image/*" capture="environment" class="hidden" onchange="processarImagem(event)" />
+          </label>
+
+          <label class="w-full flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium py-3 px-4 rounded-xl cursor-pointer transition text-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+            </svg>
+            <span>Escolher foto da galeria</span>
+            <input type="file" accept="image/*" class="hidden" onchange="processarImagem(event)" />
+          </label>
+        </div>
+      </div>
+
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-900 space-y-1">
+        <p class="font-bold">Dica para leitura perfeita:</p>
+        <p>Tente anotar pelo menos os dados retirados do problema ou a fórmula inicial antes de fotografar — assim a dica será personalizada para o seu raciocínio.</p>
+      </div>
+    </section>
+
+    <!-- Prévia da Foto + Carregamento -->
+    <section id="telaAnalise" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200">
+        <img id="previewFoto" src="" alt="Caderno fotografado" class="w-full max-h-56 object-contain rounded-xl bg-slate-900" />
+      </div>
+
+      <!-- Loading -->
+      <div id="boxLoading" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 text-center space-y-3">
+        <div class="w-9 h-9 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
+        <p class="font-semibold text-slate-800 text-sm">Lendo sua caligrafia e fórmulas...</p>
+        <p class="text-xs text-slate-500">Verificando grandezas, unidades e etapa atual</p>
+      </div>
+
+      <!-- Erro -->
+      <div id="boxErro" class="hidden bg-red-50 border border-red-200 rounded-2xl p-4 text-sm text-red-800 space-y-2">
+        <p class="font-bold">Não foi possível analisar a foto</p>
+        <p id="textoErro" class="text-xs"></p>
+        <button onclick="consultarTutor(etapaAtual)" class="bg-red-600 text-white text-xs font-semibold px-3 py-2 rounded-lg">
+          Tentar novamente
+        </button>
+      </div>
+
+      <!-- Resultado Pedagógico -->
+      <div id="boxResultado" class="hidden space-y-4">
+
+        <!-- Cartão de Diagnóstico -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span id="badgeTema" class="text-xs font-semibold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-md"></span>
+            <span id="badgeStatus" class="text-xs font-bold px-2.5 py-1 rounded-full"></span>
+          </div>
+
+          <div id="boxFormula" class="bg-slate-900 text-white rounded-xl p-3.5 text-center overflow-x-auto"></div>
+
+          <p id="textoDiagnostico" class="text-sm text-slate-700 leading-relaxed"></p>
+
+          <!-- Dados e Incógnita -->
+          <div class="pt-1 border-t border-slate-100">
+            <p class="text-xs font-semibold text-slate-500 uppercase mb-2">Dados identificados</p>
+            <div id="listaDados" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Cartão do Passo Atual + Trava de Checkpoint -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border-2 border-blue-600 space-y-4">
+          <div class="flex items-center justify-between">
+            <span id="labelPasso" class="text-xs font-bold uppercase tracking-wider text-blue-600">Passo 1</span>
+            <span class="text-xs text-slate-400">Sem resposta pronta</span>
+          </div>
+
+          <h3 id="tituloPasso" class="text-base font-bold text-slate-900"></h3>
+          <p id="orientacaoPasso" class="text-sm text-slate-700 leading-relaxed bg-blue-50/70 p-3.5 rounded-xl border border-blue-100"></p>
+
+          <!-- Desafio Obrigatório (Checkpoint) -->
+          <div id="areaCheckpoint" class="space-y-2.5 pt-2 border-t border-slate-200">
+            <p class="text-xs font-bold uppercase tracking-wide text-slate-500">
+              Desafio para destravar o próximo passo:
+            </p>
+            <p id="perguntaCheckpoint" class="text-sm font-semibold text-slate-800"></p>
+            <div id="opcoesCheckpoint" class="space-y-2"></div>
+            <div id="feedbackCheckpoint" class="hidden text-xs p-3 rounded-xl font-medium"></div>
+          </div>
+
+          <!-- Botões de Continuação (bloqueados até acertar checkpoint) -->
+          <div id="acoesProximo" class="hidden pt-2 space-y-2.5">
+            <button onclick="avancarPasso()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-4 rounded-xl shadow-sm transition text-sm">
+              Liberar Próximo Passo →
+            </button>
+            <label class="w-full block text-center bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium py-2.5 px-4 rounded-xl cursor-pointer text-xs">
+              Já anotei no caderno • Fotografar atualização
+              <input type="file" accept="image/*" capture="environment" class="hidden" onchange="processarImagem(event)" />
+            </label>
+          </div>
+
+          <!-- Campo de Dúvida Específica -->
+          <details class="pt-2 border-t border-slate-100">
+            <summary class="text-xs font-medium text-slate-500 cursor-pointer hover:text-slate-700">
+              Travou neste passo? Pergunte algo específico
+            </summary>
+            <div class="mt-2.5 flex gap-2">
+              <input id="inputDuvida" type="text" placeholder="Ex: Por que divide por 3,6?" class="flex-1 text-xs border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-600" />
+              <button onclick="enviarDuvida()" class="bg-slate-800 text-white text-xs font-semibold px-3 py-2 rounded-lg">
+                Perguntar
+              </button>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="py-4 px-4 text-center text-xs text-slate-400">
+    <p>FísicaPasso • Aprendizado passo a passo</p>
+  </footer>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+
+    let imagemBase64Atual = "";
+    let etapaAtual = 1;
+    let historicoPassos = [];
+    let dadosRespostaAtual = null;
+
+    function renderizarTextoComMatematica(elemento, texto) {
+      if (!texto) {
+        elemento.textContent = "";
+        return;
+      }
+      const partes = texto.split(/(\$\$[\s\S]+?\$\$|\$[^\$]+?\$)/g);
+      elemento.innerHTML = "";
+      partes.forEach((parte) => {
+        if (parte.startsWith("$$") && parte.endsWith("$$")) {
+          const span = document.createElement("div");
+          span.className = "my-1 overflow-x-auto";
+          try {
+            katex.render(parte.slice(2, -2), span, { displayMode: true, throwOnError: false });
+          } catch {
+            span.textContent = parte;
+          }
+          elemento.appendChild(span);
+        } else if (parte.startsWith("$") && parte.endsWith("$")) {
+          const span = document.createElement("span");
+          try {
+            katex.render(parte.slice(1, -1), span, { displayMode: false, throwOnError: false });
+          } catch {
+            span.textContent = parte;
+          }
+          elemento.appendChild(span);
+        } else {
+          elemento.appendChild(document.createTextNode(parte));
+        }
+      });
+    }
+
+    function processarImagem(event) {
+      const arquivo = event.target.files[0];
+      if (!arquivo) return;
+
+      const leitor = new FileReader();
+      leitor.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement("canvas");
+          const maxLargura = 1280;
+          let largura = img.width;
+          let altura = img.height;
+
+          if (largura > maxLargura) {
+            altura = Math.round((altura * maxLargura) / largura);
+            largura = maxLargura;
+          }
+
+          canvas.width = largura;
+          canvas.height = altura;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, largura, altura);
+
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+          imagemBase64Atual = dataUrl.split(",")[1];
+          etapaAtual = 1;
+          historicoPassos = [];
+
+          document.getElementById("previewFoto").src = dataUrl;
+          document.getElementById("telaCaptura").classList.add("hidden");
+          document.getElementById("telaAnalise").classList.remove("hidden");
+          document.getElementById("btnNovo").classList.remove("hidden");
+
+          consultarTutor(1);
+        };
+        img.src = e.target.result;
+      };
+      leitor.readAsDataURL(arquivo);
+    }
+
+    async function consultarTutor(etapa, duvida = "") {
+      document.getElementById("boxLoading").classList.remove("hidden");
+      document.getElementById("boxErro").classList.add("hidden");
+      document.getElementById("boxResultado").classList.add("hidden");
+
+      try {
+        const resp = await fetch("/api/analisar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            imageBase64: imagemBase64Atual,
+            mimeType: "image/jpeg",
+            etapaAtual: etapa,
+            historicoPassos,
+            duvidaAluno: duvida
+          })
+        });
+
+        const dados = await resp.json();
+        if (!resp.ok) {
+          throw new Error(dados.error || "Erro desconhecido");
+        }
+
+        dadosRespostaAtual = dados;
+        exibirResultado(dados);
+      } catch (err) {
+        document.getElementById("boxLoading").classList.add("hidden");
+        document.getElementById("boxErro").classList.remove("hidden");
+        document.getElementById("textoErro").textContent = err.message;
+      }
+    }
+
+    function exibirResultado(dados) {
+      document.getElementById("boxLoading").classList.add("hidden");
+      document.getElementById("boxResultado").classList.remove("hidden");
+
+      document.getElementById("badgeTema").textContent = dados.tema || "Física";
+
+      const badgeStatus = document.getElementById("badgeStatus");
+      badgeStatus.textContent = dados.titulo_status || "Em análise";
+      badgeStatus.className = "text-xs font-bold px-2.5 py-1 rounded-full ";
+      if (dados.status === "caminho_certo" || dados.status === "concluido") {
+        badgeStatus.className += "bg-emerald-100 text-emerald-800";
+      } else if (dados.status === "ajuste_necessario") {
+        badgeStatus.className += "bg-amber-100 text-amber-800";
+      } else {
+        badgeStatus.className += "bg-slate-200 text-slate-700";
+      }
+
+      const boxFormula = document.getElementById("boxFormula");
+      if (dados.formula_identificada) {
+        boxFormula.classList.remove("hidden");
+        try {
+          katex.render(dados.formula_identificada, boxFormula, { displayMode: true, throwOnError: false });
+        } catch {
+          boxFormula.textContent = dados.formula_identificada;
+        }
+      } else {
+        boxFormula.classList.add("hidden");
+      }
+
+      renderizarTextoComMatematica(document.getElementById("textoDiagnostico"), dados.diagnostico);
+
+      const listaDados = document.getElementById("listaDados");
+      listaDados.innerHTML = "";
+      (dados.dados || []).forEach((item) => {
+        const chip = document.createElement("span");
+        chip.className = "text-xs bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-lg font-medium";
+        renderizarTextoComMatematica(chip, `$${item.replace(/\$/g, "")}$`);
+        listaDados.appendChild(chip);
+      });
+      if (dados.incognita) {
+        const inc = document.createElement("span");
+        inc.className = "text-xs bg-blue-50 border border-blue-200 text-blue-800 px-2.5 py-1 rounded-lg font-bold";
+        renderizarTextoComMatematica(inc, `$${dados.incognita.replace(/\$/g, "")}$`);
+        listaDados.appendChild(inc);
+      }
+
+      document.getElementById("labelPasso").textContent = `Passo ${dados.passo_numero || etapaAtual}`;
+      document.getElementById("tituloPasso").textContent = dados.titulo_passo || "";
+      renderizarTextoComMatematica(document.getElementById("orientacaoPasso"), dados.orientacao_passo);
+
+      const areaCheckpoint = document.getElementById("areaCheckpoint");
+      const acoesProximo = document.getElementById("acoesProximo");
+      const feedback = document.getElementById("feedbackCheckpoint");
+      feedback.classList.add("hidden");
+      acoesProximo.classList.add("hidden");
+
+      if (dados.concluido || !dados.checkpoint || !dados.checkpoint.opcoes) {
+        areaCheckpoint.classList.add("hidden");
+      } else {
+        areaCheckpoint.classList.remove("hidden");
+        renderizarTextoComMatematica(document.getElementById("perguntaCheckpoint"), dados.checkpoint.pergunta);
+
+        const opcoesDiv = document.getElementById("opcoesCheckpoint");
+        opcoesDiv.innerHTML = "";
+
+        dados.checkpoint.opcoes.forEach((opcao, idx) => {
+          const btn = document.createElement("button");
+          btn.className = "w-full text-left text-sm p-3 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/50 transition font-medium";
+          renderizarTextoComMatematica(btn, opcao);
+          btn.onclick = () => verificarCheckpoint(idx, btn);
+          opcoesDiv.appendChild(btn);
+        });
+      }
+    }
+
+    function verificarCheckpoint(indiceEscolhido, botao) {
+      const cp = dadosRespostaAtual.checkpoint;
+      const feedback = document.getElementById("feedbackCheckpoint");
+      feedback.classList.remove("hidden");
+
+      if (indiceEscolhido === cp.indice_correto) {
+        botao.className = "w-full text-left text-sm p-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 font-semibold";
+        feedback.className = "text-xs p-3 rounded-xl font-medium bg-emerald-100 text-emerald-900";
+        renderizarTextoComMatematica(feedback, cp.feedback_acerto || "Correto! Próximo passo liberado.");
+        document.getElementById("acoesProximo").classList.remove("hidden");
+      } else {
+        botao.className = "w-full text-left text-sm p-3 rounded-xl border border-red-300 bg-red-50 text-red-800";
+        feedback.className = "text-xs p-3 rounded-xl font-medium bg-amber-100 text-amber-900";
+        renderizarTextoComMatematica(feedback, cp.feedback_erro || "Quase lá! Revise as unidades e tente outra opção.");
+      }
+    }
+
+    function avancarPasso() {
+      if (dadosRespostaAtual) {
+        historicoPassos.push({
+          passo: etapaAtual,
+          titulo: dadosRespostaAtual.titulo_passo
+        });
+      }
+      etapaAtual += 1;
+      consultarTutor(etapaAtual);
+    }
+
+    function enviarDuvida() {
+      const campo = document.getElementById("inputDuvida");
+      const texto = campo.value.trim();
+      if (!texto) return;
+      campo.value = "";
+      consultarTutor(etapaAtual, texto);
+    }
+
+    function reiniciarApp() {
+      imagemBase64Atual = "";
+      etapaAtual = 1;
+      historicoPassos = [];
+      document.getElementById("telaAnalise").classList.add("hidden");
+      document.getElementById("btnNovo").classList.add("hidden");
+      document.getElementById("telaCaptura").classList.remove("hidden");
+    }
+  </script>
+</body>
+</html>
