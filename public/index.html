@@ -3,188 +3,597 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#2563eb" />
-  <title>FísicaPasso • Tutor de Caderno</title>
+  <meta name="theme-color" content="#16302B" />
+  <title>FísicaPasso • Física & Matemática</title>
   <link rel="manifest" href="/manifest.json" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: #f8fafc;
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f4f7f5;
+      background-image:
+        linear-gradient(to right, rgba(22, 48, 43, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(22, 48, 43, 0.055) 1px, transparent 1px);
+      background-size: 22px 22px;
       -webkit-tap-highlight-color: transparent;
     }
+    .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+    .lousa-bg {
+      background: radial-gradient(circle at top right, #234941 0%, #16302B 65%, #102420 100%);
+      border-bottom: 4px solid #8b5a2b;
+    }
+    .caderno-card {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(to right, rgba(59, 130, 246, 0.07) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(59, 130, 246, 0.07) 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+    .btn-3d {
+      transition: transform 0.08s ease, border-bottom-width 0.08s ease, filter 0.15s ease;
+    }
+    .btn-3d:active {
+      transform: translateY(3px);
+      border-bottom-width: 1px !important;
+    }
     .katex { font-size: 1.08em; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col text-slate-800">
 
-  <!-- Cabeçalho -->
-  <header class="bg-slate-900 text-white px-4 py-3.5 shadow-md sticky top-0 z-20">
-    <div class="max-w-lg mx-auto flex items-center justify-between">
+  <!-- Barra Superior Estilo Lousa + Gamificação Duolingo -->
+  <header class="lousa-bg text-white px-4 py-3 sticky top-0 z-30 shadow-md">
+    <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center font-bold text-lg shadow">
-          Φ
-        </div>
-        <div>
-          <h1 class="font-bold text-base leading-tight">FísicaPasso</h1>
-          <p class="text-xs text-slate-400">Monitor de resolução no caderno</p>
+        <button id="btnVoltarMenu" onclick="irParaMenu()" class="hidden bg-white/10 hover:bg-white/20 text-white px-2.5 py-1.5 rounded-xl text-xs font-extrabold border border-white/20 flex items-center gap-1">
+          ← Menu
+        </button>
+        <div id="logoHeader" onclick="irParaMenu()" class="flex items-center gap-2 cursor-pointer">
+          <div class="w-9 h-9 rounded-xl bg-[#58CC02] border-b-4 border-[#46A302] flex items-center justify-center font-display font-bold text-lg text-white shadow">
+            Φ∑
+          </div>
+          <div>
+            <h1 class="font-display font-bold text-base leading-tight tracking-wide text-amber-50">FísicaPasso</h1>
+            <p class="text-[11px] text-emerald-200/80 font-semibold">Física & Matemática</p>
+          </div>
         </div>
       </div>
-      <button id="btnNovo" onclick="reiniciarApp()" class="hidden text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-lg font-medium">
-        Nova Foto
-      </button>
+
+      <!-- Status Gamificado (Ofensiva e XP) -->
+      <div class="flex items-center gap-2">
+        <div class="bg-black/25 border border-white/15 px-2.5 py-1 rounded-xl flex items-center gap-1 text-xs font-extrabold text-amber-300" title="Dias seguidos estudando">
+          <span>🔥</span>
+          <span id="badgeStreak">1</span>
+        </div>
+        <div class="bg-black/25 border border-white/15 px-2.5 py-1 rounded-xl flex items-center gap-1 text-xs font-extrabold text-sky-300" title="Pontos de experiência">
+          <span>⚡</span>
+          <span id="badgeXP">0 XP</span>
+        </div>
+      </div>
     </div>
   </header>
 
-  <!-- Conteúdo Principal -->
-  <main class="flex-1 max-w-lg w-full mx-auto px-4 py-5 space-y-5">
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="flex-1 max-w-lg w-full mx-auto px-4 py-5">
 
-    <!-- Tela Inicial de Captura -->
-    <section id="telaCaptura" class="space-y-4">
-      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
-        <span class="inline-block text-xs font-semibold uppercase tracking-wider text-blue-600 bg-blue-50 px-2.5 py-1 rounded-md">
-          Como funciona
-        </span>
-        <h2 class="text-lg font-bold text-slate-900">
-          Fotografe sua tentativa no caderno
-        </h2>
-        <p class="text-sm text-slate-600 leading-relaxed">
-          Enquadre o enunciado e o que você já começou a escrever. O tutor analisa seu raciocínio e libera <strong>apenas um passo por vez</strong> mediante desafios rápidos.
-        </p>
+    <!-- ========================================== -->
+    <!-- TELA 1: MENU PRINCIPAL (LOUSA + DUOLINGO)  -->
+    <!-- ========================================== -->
+    <section id="telaMenu" class="space-y-5">
 
-        <div class="pt-2 space-y-2.5">
-          <label class="w-full flex items-center justify-center gap-2.5 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold py-3.5 px-4 rounded-xl shadow-sm cursor-pointer transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
-              <circle cx="12" cy="13" r="3"/>
-            </svg>
-            <span>Fotografar Caderno</span>
+      <!-- Cartão Principal Estilo Lousa -->
+      <div class="lousa-bg rounded-3xl p-5 text-white shadow-lg border-2 border-[#3A6351] relative overflow-hidden">
+        <div class="relative z-10 space-y-3">
+          <div class="inline-flex items-center gap-1.5 bg-white/10 border border-white/15 px-3 py-1 rounded-full text-xs font-bold text-emerald-200">
+            <span>✏️</span>
+            <span>Caderno + IA Passo a Passo</span>
+          </div>
+          <h2 class="font-display text-2xl font-bold leading-snug text-white">
+            Travou na questão do caderno?
+          </h2>
+          <p class="text-sm text-emerald-100/90 leading-relaxed">
+            Tire foto da sua tentativa em <strong>Física</strong> ou <strong>Matemática</strong>. Eu analiso sua conta e libero <strong>um passo por vez</strong> sem dar cola pronta.
+          </p>
+
+          <div class="pt-1">
+            <button onclick="abrirWorkspace('auto', '')" class="btn-3d w-full bg-[#58CC02] hover:bg-[#61df04] border-b-4 border-[#46A302] text-white font-display font-bold text-base py-4 px-5 rounded-2xl shadow-md flex items-center justify-center gap-2.5">
+              <span class="text-xl">📸</span>
+              <span>MANDAR ATIVIDADE</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Física e Matemática Lado a Lado -->
+      <div class="space-y-2">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 px-1">
+          Escolha a disciplina
+        </h3>
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="abrirWorkspace('fisica', '')" class="btn-3d bg-[#1CB0F6] hover:bg-[#23b8ff] border-b-4 border-[#1899D6] text-white p-4 rounded-2xl text-left shadow-sm flex flex-col justify-between min-h-[116px]">
+            <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center font-display font-bold text-xl">
+              Φ
+            </div>
+            <div>
+              <p class="font-display font-bold text-lg leading-tight">Física</p>
+              <p class="text-xs text-sky-100 font-semibold mt-0.5">BNCC EM ao Superior</p>
+            </div>
+          </button>
+
+          <button onclick="abrirWorkspace('matematica', '')" class="btn-3d bg-[#FF9600] hover:bg-[#ffa019] border-b-4 border-[#D97E00] text-white p-4 rounded-2xl text-left shadow-sm flex flex-col justify-between min-h-[116px]">
+            <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center font-display font-bold text-xl">
+              ∑
+            </div>
+            <div>
+              <p class="font-display font-bold text-lg leading-tight">Matemática</p>
+              <p class="text-xs text-amber-100 font-semibold mt-0.5">BNCC EM ao Superior</p>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Trilha de Conteúdos BNCC (1º ao 3º EM) + Início do Superior -->
+      <div class="bg-white rounded-3xl p-4 shadow-sm border-2 border-slate-200 space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="font-display font-bold text-base text-slate-900">Trilha BNCC & Superior</h3>
+            <p class="text-xs text-slate-500 font-semibold">Toque em um assunto para mandar foto</p>
+          </div>
+          <!-- Seletor Física / Matemática na Trilha -->
+          <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+            <button id="tabTrilhaFisica" onclick="selecionarMateriaTrilha('fisica')" class="px-3 py-1 rounded-lg text-xs font-extrabold bg-[#1CB0F6] text-white shadow-sm transition">
+              Física
+            </button>
+            <button id="tabTrilhaMatematica" onclick="selecionarMateriaTrilha('matematica')" class="px-3 py-1 rounded-lg text-xs font-extrabold text-slate-600 transition">
+              Matemática
+            </button>
+          </div>
+        </div>
+
+        <!-- Filtros de Série / Nível -->
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+          <button onclick="selecionarNivelTrilha('1em')" id="nivel-1em" class="nivel-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 border-[#16302B] bg-[#16302B] text-white">
+            1º Ano EM
+          </button>
+          <button onclick="selecionarNivelTrilha('2em')" id="nivel-2em" class="nivel-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 border-slate-200 bg-slate-50 text-slate-600">
+            2º Ano EM
+          </button>
+          <button onclick="selecionarNivelTrilha('3em')" id="nivel-3em" class="nivel-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 border-slate-200 bg-slate-50 text-slate-600">
+            3º Ano EM
+          </button>
+          <button onclick="selecionarNivelTrilha('superior')" id="nivel-superior" class="nivel-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 border-slate-200 bg-slate-50 text-slate-600">
+            🎓 Início Superior
+          </button>
+        </div>
+
+        <!-- Lista de Tópicos da Trilha -->
+        <div id="listaTopicosTrilha" class="space-y-2.5"></div>
+      </div>
+
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TELA 2: INTERFACE DE RESOLUÇÃO (MANDAR ATIVIDADE)     -->
+    <!-- ===================================================== -->
+    <section id="telaWorkspace" class="hidden space-y-4">
+
+      <!-- Barra de Contexto + Progresso Estilo Duolingo -->
+      <div class="bg-white rounded-2xl p-3.5 shadow-sm border-2 border-slate-200 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span id="badgeContextoMateria" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800">
+              Física & Matemática
+            </span>
+            <span id="badgeContextoTopico" class="hidden text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800"></span>
+          </div>
+          <button id="btnNovaFoto" onclick="resetarCaptura()" class="hidden text-xs font-extrabold text-slate-600 bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg border border-slate-300">
+            Trocar Foto
+          </button>
+        </div>
+
+        <!-- Barra de Progresso dos Passos -->
+        <div id="barraProgressoContainer" class="hidden space-y-1">
+          <div class="flex justify-between text-[11px] font-extrabold text-slate-500">
+            <span id="textoProgressoPasso">Passo 1 em andamento</span>
+            <span class="text-[#58CC02]">+15 XP por acerto</span>
+          </div>
+          <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden p-0.5">
+            <div id="barraProgressoFill" class="h-full bg-[#58CC02] rounded-full transition-all duration-500" style="width: 25%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bloco de Captura de Foto (Caderno Quadriculado) -->
+      <div id="blocoCaptura" class="caderno-card rounded-3xl p-5 shadow-sm border-2 border-slate-200 space-y-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-[#16302B] text-amber-300 flex items-center justify-center text-2xl shadow">
+            📓
+          </div>
+          <div>
+            <h2 class="font-display font-bold text-lg text-slate-900 leading-tight">
+              Fotografe seu caderno
+            </h2>
+            <p class="text-xs text-slate-600 font-semibold">
+              Enquadre o enunciado e o que você já tentou fazer
+            </p>
+          </div>
+        </div>
+
+        <!-- Seletor rápido de matéria antes da foto -->
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="mudarMateriaAtiva('auto')" id="btnMat-auto" class="mat-pill py-2 px-2 rounded-xl text-xs font-extrabold border-2 border-[#16302B] bg-[#16302B] text-white">
+            Auto (Φ/∑)
+          </button>
+          <button type="button" onclick="mudarMateriaAtiva('fisica')" id="btnMat-fisica" class="mat-pill py-2 px-2 rounded-xl text-xs font-extrabold border-2 border-slate-200 bg-white text-slate-700">
+            Física
+          </button>
+          <button type="button" onclick="mudarMateriaAtiva('matematica')" id="btnMat-matematica" class="mat-pill py-2 px-2 rounded-xl text-xs font-extrabold border-2 border-slate-200 bg-white text-slate-700">
+            Matemática
+          </button>
+        </div>
+
+        <div class="space-y-3 pt-1">
+          <label class="btn-3d w-full flex items-center justify-center gap-2.5 bg-[#58CC02] hover:bg-[#61df04] border-b-4 border-[#46A302] text-white font-display font-bold text-base py-4 px-4 rounded-2xl shadow-sm cursor-pointer">
+            <span class="text-xl">📷</span>
+            <span>ABRIR CÂMERA DO CADERNO</span>
             <input type="file" accept="image/*" capture="environment" class="hidden" onchange="processarImagem(event)" />
           </label>
 
-          <label class="w-full flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium py-3 px-4 rounded-xl cursor-pointer transition text-sm">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-            </svg>
+          <label class="btn-3d w-full flex items-center justify-center gap-2 bg-white hover:bg-slate-50 border-2 border-b-4 border-slate-300 text-slate-700 font-extrabold py-3 px-4 rounded-2xl cursor-pointer text-sm">
+            <span>🖼️</span>
             <span>Escolher foto da galeria</span>
             <input type="file" accept="image/*" class="hidden" onchange="processarImagem(event)" />
           </label>
         </div>
+
+        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3.5 text-xs text-amber-950 flex gap-2.5 items-start">
+          <span class="text-base">💡</span>
+          <p class="leading-relaxed">
+            <strong>Dica do Professor:</strong> Escreva pelo menos os dados do problema ou o começo da conta no caderno antes de fotografar — assim eu corrijo exatamente o seu raciocínio!
+          </p>
+        </div>
       </div>
 
-      <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-900 space-y-1">
-        <p class="font-bold">Dica para leitura perfeita:</p>
-        <p>Tente anotar pelo menos os dados retirados do problema ou a fórmula inicial antes de fotografar — assim a dica será personalizada para o seu raciocínio.</p>
-      </div>
-    </section>
-
-    <!-- Prévia da Foto + Carregamento -->
-    <section id="telaAnalise" class="hidden space-y-4">
-      <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200">
-        <img id="previewFoto" src="" alt="Caderno fotografado" class="w-full max-h-56 object-contain rounded-xl bg-slate-900" />
-      </div>
-
-      <!-- Loading -->
-      <div id="boxLoading" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 text-center space-y-3">
-        <div class="w-9 h-9 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
-        <p class="font-semibold text-slate-800 text-sm">Lendo sua caligrafia e fórmulas...</p>
-        <p class="text-xs text-slate-500">Verificando grandezas, unidades e etapa atual</p>
-      </div>
-
-      <!-- Erro -->
-      <div id="boxErro" class="hidden bg-red-50 border border-red-200 rounded-2xl p-4 text-sm text-red-800 space-y-2">
-        <p class="font-bold">Não foi possível analisar a foto</p>
-        <p id="textoErro" class="text-xs"></p>
-        <button onclick="consultarTutor(etapaAtual)" class="bg-red-600 text-white text-xs font-semibold px-3 py-2 rounded-lg">
-          Tentar novamente
-        </button>
-      </div>
-
-      <!-- Resultado Pedagógico -->
-      <div id="boxResultado" class="hidden space-y-4">
-
-        <!-- Cartão de Diagnóstico -->
-        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span id="badgeTema" class="text-xs font-semibold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-md"></span>
-            <span id="badgeStatus" class="text-xs font-bold px-2.5 py-1 rounded-full"></span>
-          </div>
-
-          <div id="boxFormula" class="bg-slate-900 text-white rounded-xl p-3.5 text-center overflow-x-auto"></div>
-
-          <p id="textoDiagnostico" class="text-sm text-slate-700 leading-relaxed"></p>
-
-          <!-- Dados e Incógnita -->
-          <div class="pt-1 border-t border-slate-100">
-            <p class="text-xs font-semibold text-slate-500 uppercase mb-2">Dados identificados</p>
-            <div id="listaDados" class="flex flex-wrap gap-1.5"></div>
-          </div>
+      <!-- Área de Análise e Passos -->
+      <div id="blocoAnalise" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl p-2.5 shadow-sm border-2 border-slate-200">
+          <img id="previewFoto" src="" alt="Caderno fotografado" class="w-full max-h-52 object-contain rounded-xl bg-slate-900" />
         </div>
 
-        <!-- Cartão do Passo Atual + Trava de Checkpoint -->
-        <div class="bg-white rounded-2xl p-5 shadow-sm border-2 border-blue-600 space-y-4">
-          <div class="flex items-center justify-between">
-            <span id="labelPasso" class="text-xs font-bold uppercase tracking-wider text-blue-600">Passo 1</span>
-            <span class="text-xs text-slate-400">Sem resposta pronta</span>
+        <!-- Carregando -->
+        <div id="boxLoading" class="caderno-card rounded-3xl p-6 shadow-sm border-2 border-slate-200 text-center space-y-3">
+          <div class="w-10 h-10 border-4 border-[#58CC02] border-t-transparent rounded-full animate-spin mx-auto"></div>
+          <p class="font-display font-bold text-slate-800 text-base">Lendo sua folha de caderno...</p>
+          <p class="text-xs text-slate-500 font-semibold">Conferindo fórmulas, unidades e sinais</p>
+        </div>
+
+        <!-- Erro -->
+        <div id="boxErro" class="hidden bg-rose-50 border-2 border-rose-300 rounded-2xl p-4 text-sm text-rose-900 space-y-2.5">
+          <p class="font-extrabold">Ops! Não consegui ler essa foto</p>
+          <p id="textoErro" class="text-xs font-semibold"></p>
+          <button onclick="consultarTutor(etapaAtual)" class="btn-3d bg-rose-600 border-b-4 border-rose-800 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl">
+            Tentar novamente
+          </button>
+        </div>
+
+        <!-- Resultado Pedagógico -->
+        <div id="boxResultado" class="hidden space-y-4">
+
+          <!-- Cartão de Diagnóstico (Estilo Lousa + Caderno) -->
+          <div class="caderno-card rounded-3xl p-5 shadow-sm border-2 border-slate-200 space-y-3.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span id="badgeTema" class="text-xs font-extrabold text-[#16302B] bg-emerald-100 px-3 py-1 rounded-xl"></span>
+              <span id="badgeStatus" class="text-xs font-extrabold px-3 py-1 rounded-full"></span>
+            </div>
+
+            <!-- Fórmula na Lousa -->
+            <div id="boxFormula" class="lousa-bg text-amber-50 rounded-2xl p-3.5 text-center overflow-x-auto border-2 border-[#3A6351] shadow-inner"></div>
+
+            <p id="textoDiagnostico" class="text-sm text-slate-800 font-semibold leading-relaxed"></p>
+
+            <!-- Dados e Incógnita -->
+            <div class="pt-2 border-t border-slate-200/80">
+              <p class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider mb-2">Dados identificados</p>
+              <div id="listaDados" class="flex flex-wrap gap-1.5"></div>
+            </div>
           </div>
 
-          <h3 id="tituloPasso" class="text-base font-bold text-slate-900"></h3>
-          <p id="orientacaoPasso" class="text-sm text-slate-700 leading-relaxed bg-blue-50/70 p-3.5 rounded-xl border border-blue-100"></p>
+          <!-- Cartão do Passo Atual + Trava de Checkpoint (Estilo Duolingo) -->
+          <div class="bg-white rounded-3xl p-5 shadow-md border-2 border-[#1CB0F6] space-y-4">
+            <div class="flex items-center justify-between">
+              <span id="labelPasso" class="text-xs font-extrabold uppercase tracking-wider bg-[#1CB0F6] text-white px-3 py-1 rounded-xl">
+                Passo 1
+              </span>
+              <span class="text-xs font-bold text-slate-400">🔒 Sem resposta pronta</span>
+            </div>
 
-          <!-- Desafio Obrigatório (Checkpoint) -->
-          <div id="areaCheckpoint" class="space-y-2.5 pt-2 border-t border-slate-200">
-            <p class="text-xs font-bold uppercase tracking-wide text-slate-500">
-              Desafio para destravar o próximo passo:
-            </p>
-            <p id="perguntaCheckpoint" class="text-sm font-semibold text-slate-800"></p>
-            <div id="opcoesCheckpoint" class="space-y-2"></div>
-            <div id="feedbackCheckpoint" class="hidden text-xs p-3 rounded-xl font-medium"></div>
-          </div>
+            <h3 id="tituloPasso" class="font-display text-lg font-bold text-slate-900"></h3>
+            <div id="orientacaoPasso" class="text-sm text-slate-800 font-semibold leading-relaxed bg-sky-50/80 p-3.5 rounded-2xl border-2 border-sky-100"></div>
 
-          <!-- Botões de Continuação (bloqueados até acertar checkpoint) -->
-          <div id="acoesProximo" class="hidden pt-2 space-y-2.5">
-            <button onclick="avancarPasso()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-4 rounded-xl shadow-sm transition text-sm">
-              Liberar Próximo Passo →
-            </button>
-            <label class="w-full block text-center bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium py-2.5 px-4 rounded-xl cursor-pointer text-xs">
-              Já anotei no caderno • Fotografar atualização
-              <input type="file" accept="image/*" capture="environment" class="hidden" onchange="processarImagem(event)" />
-            </label>
-          </div>
+            <!-- Desafio Obrigatório (Checkpoint) -->
+            <div id="areaCheckpoint" class="space-y-3 pt-2 border-t-2 border-slate-100">
+              <p class="text-xs font-extrabold uppercase tracking-wide text-amber-600 flex items-center gap-1.5">
+                <span>🎯</span>
+                <span>Desafio para destravar o próximo passo:</span>
+              </p>
+              <p id="perguntaCheckpoint" class="text-sm font-extrabold text-slate-900"></p>
+              <div id="opcoesCheckpoint" class="space-y-2.5"></div>
+              <div id="feedbackCheckpoint" class="hidden text-xs p-3.5 rounded-2xl font-bold leading-relaxed"></div>
+            </div>
 
-          <!-- Campo de Dúvida Específica -->
-          <details class="pt-2 border-t border-slate-100">
-            <summary class="text-xs font-medium text-slate-500 cursor-pointer hover:text-slate-700">
-              Travou neste passo? Pergunte algo específico
-            </summary>
-            <div class="mt-2.5 flex gap-2">
-              <input id="inputDuvida" type="text" placeholder="Ex: Por que divide por 3,6?" class="flex-1 text-xs border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-600" />
-              <button onclick="enviarDuvida()" class="bg-slate-800 text-white text-xs font-semibold px-3 py-2 rounded-lg">
-                Perguntar
+            <!-- Botões de Continuação -->
+            <div id="acoesProximo" class="hidden pt-2 space-y-2.5">
+              <button onclick="avancarPasso()" class="btn-3d w-full bg-[#58CC02] hover:bg-[#61df04] border-b-4 border-[#46A302] text-white font-display font-bold py-3.5 px-4 rounded-2xl shadow-sm text-base">
+                LIBERAR PRÓXIMO PASSO →
+              </button>
+              <label class="btn-3d w-full block text-center bg-slate-100 hover:bg-slate-200 border-2 border-b-4 border-slate-300 text-slate-700 font-extrabold py-3 px-4 rounded-2xl cursor-pointer text-xs">
+                📸 Já fiz no caderno • Fotografar atualização
+                <input type="file" accept="image/*" capture="environment" class="hidden" onchange="processarImagem(event)" />
+              </label>
+            </div>
+
+            <!-- Banner de Exercício Concluído -->
+            <div id="bannerConcluido" class="hidden bg-emerald-50 border-2 border-[#58CC02] rounded-2xl p-4 text-center space-y-3">
+              <div class="text-3xl">🏆</div>
+              <h4 class="font-display font-bold text-lg text-emerald-900">Questão Concluída no Caderno!</h4>
+              <p class="text-xs font-bold text-emerald-800">Você resolveu passo a passo sem pegar resposta pronta.</p>
+              <button onclick="irParaMenu()" class="btn-3d w-full bg-[#58CC02] border-b-4 border-[#46A302] text-white font-display font-bold py-3 px-4 rounded-2xl text-sm">
+                VOLTAR AO MENU PRINCIPAL
               </button>
             </div>
-          </details>
+
+            <!-- Campo de Dúvida Específica -->
+            <details class="pt-2 border-t border-slate-100">
+              <summary class="text-xs font-extrabold text-slate-500 cursor-pointer hover:text-slate-800">
+                🤔 Travou neste passo? Pergunte algo específico
+              </summary>
+              <div class="mt-2.5 flex gap-2">
+                <input id="inputDuvida" type="text" placeholder="Ex: Por que usa essa fórmula?" class="flex-1 text-xs font-semibold border-2 border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-[#1CB0F6]" />
+                <button onclick="enviarDuvida()" class="btn-3d bg-[#16302B] border-b-4 border-black text-white text-xs font-extrabold px-3.5 py-2.5 rounded-xl">
+                  Enviar
+                </button>
+              </div>
+            </details>
+          </div>
         </div>
       </div>
-    </section>
-  </main>
 
-  <footer class="py-4 px-4 text-center text-xs text-slate-400">
-    <p>FísicaPasso • Aprendizado passo a passo</p>
-  </footer>
+    </section>
+
+  </main>
 
   <script>
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
 
+    // Base Curricular Completa: BNCC (1º, 2º, 3º EM) + Início do Ensino Superior
+    const TRILHA_CURRICULAR = {
+      fisica: {
+        "1em": [
+          { titulo: "Cinemática Escalar e Vetorial", desc: "MRU, MRUV, queda livre, lançamento horizontal e oblíquo", icon: "🚀" },
+          { titulo: "Dinâmica e Leis de Newton", desc: "Força resultante, atrito, plano inclinado e força centrípeta", icon: "🍎" },
+          { titulo: "Trabalho, Potência e Energia", desc: "Energia cinética, potencial gravitacional/elástica e conservação", icon: "⚡" },
+          { titulo: "Impulso e Quantidade de Movimento", desc: "Teorema do impulso, colisões elásticas e inelásticas", icon: "🎱" },
+          { titulo: "Gravitação Universal", desc: "Leis de Kepler, lei da gravitação de Newton e órbitas", icon: "🪐" },
+          { titulo: "Estática e Hidrostática", desc: "Equilíbrio, torque, pressão, Stevin, Pascal e empuxo", icon: "💧" }
+        ],
+        "2em": [
+          { titulo: "Termometria e Dilatação Térmica", desc: "Escalas Celsius, Kelvin, Fahrenheit e dilatação de sólidos/líquidos", icon: "🌡️" },
+          { titulo: "Calorimetria e Mudanças de Fase", desc: "Calor sensível, calor latente, trocas de calor e propagação", icon: "🔥" },
+          { titulo: "Gases e Leis da Termodinâmica", desc: "Transformações gasosas, 1ª e 2ª Leis, ciclo de Carnot e máquinas", icon: "⚙️" },
+          { titulo: "Óptica Geométrica", desc: "Reflexão, espelhos planos/esféricos, refração, Snell e lentes", icon: "🔍" },
+          { titulo: "Ondulatória e Acústica", desc: "MHS, equação da onda, interferência, som e efeito Doppler", icon: "🌊" }
+        ],
+        "3em": [
+          { titulo: "Eletrostática", desc: "Carga elétrica, Lei de Coulomb, campo elétrico e potencial", icon: "🧲" },
+          { titulo: "Eletrodinâmica e Circuitos", desc: "Corrente, Leis de Ohm, associação de resistores e potência", icon: "💡" },
+          { titulo: "Eletromagnetismo", desc: "Campo magnético, força magnética, Lei de Faraday e Lenz", icon: "🧭" },
+          { titulo: "Física Moderna e Quântica", desc: "Efeito fotoelétrico, átomo de Bohr, radioatividade e relatividade", icon: "⚛️" }
+        ],
+        "superior": [
+          { titulo: "Mecânica Clássica com Cálculo", desc: "Vetores 3D, cinemática e dinâmica com derivadas e integrais", icon: "📐" },
+          { titulo: "Dinâmica de Corpo Rígido", desc: "Momento de inércia, torque vetorial e momento angular", icon: "🎡" },
+          { titulo: "Oscilações e Ondas Avançadas", desc: "Oscilador harmônico amortecido, forçado e equação de onda", icon: "〰️" },
+          { titulo: "Eletromagnetismo de Maxwell", desc: "Lei de Gauss, Lei de Ampère, fluxo e equações de Maxwell", icon: "🔌" },
+          { titulo: "Introdução à Mecânica Quântica", desc: "Dualidade onda-partícula e equação de Schrödinger 1D", icon: "🌌" }
+        ]
+      },
+      matematica: {
+        "1em": [
+          { titulo: "Conjuntos e Proporcionalidade", desc: "Operações entre conjuntos, intervalos reais, razão e porcentagem", icon: "🔢" },
+          { titulo: "Função Afim (1º Grau)", desc: "Coeficientes, gráfico, raiz, estudo do sinal e inequações", icon: "📈" },
+          { titulo: "Função Quadrática (2º Grau)", desc: "Bhaskara, vértice da parábola, máximos/mínimos e inequações", icon: "🏹" },
+          { titulo: "Função Exponencial e Logaritmos", desc: "Propriedades de potências, equações exponenciais e logarítmicas", icon: "📊" },
+          { titulo: "Sequências: PA e PG", desc: "Termo geral, soma dos termos e matemática financeira básica", icon: "🪜" },
+          { titulo: "Geometria Plana e Triângulos", desc: "Semelhança, Teorema de Tales, Pitágoras, seno/cosseno e áreas", icon: "📐" }
+        ],
+        "2em": [
+          { titulo: "Trigonometria no Ciclo", desc: "Radianos, seno, cosseno, tangente, funções e equações trigonométricas", icon: "🎡" },
+          { titulo: "Matrizes, Determinantes e Sistemas", desc: "Operações matriciais, regra de Sarrus e escalonamento linear", icon: "🧮" },
+          { titulo: "Análise Combinatória", desc: "Princípio fundamental da contagem, permutação, arranjo e combinação", icon: "🎲" },
+          { titulo: "Probabilidade", desc: "Espaço amostral, probabilidade condicional e eventos independentes", icon: "🎯" },
+          { titulo: "Geometria Espacial", desc: "Prismas, pirâmides, cilindros, cones, esferas e volumes", icon: "🧊" }
+        ],
+        "3em": [
+          { titulo: "Geometria Analítica", desc: "Distância entre pontos, equação da reta, circunferência e cônicas", icon: "🧭" },
+          { titulo: "Números Complexos", desc: "Unidade imaginária, forma algébrica, módulo e forma trigonométrica", icon: "🌀" },
+          { titulo: "Polinômios e Equações Algébricas", desc: "Divisão de polinômios, Briot-Ruffini e relações de Girard", icon: "🧩" },
+          { titulo: "Estatística e Juros Compostos", desc: "Média, mediana, moda, desvio padrão e amortização financeira", icon: "📉" }
+        ],
+        "superior": [
+          { titulo: "Pré-Cálculo, Limites e Continuidade", desc: "Limites laterais, indeterminações, limites fundamentais e assíntotas", icon: "♾️" },
+          { titulo: "Cálculo I: Derivadas", desc: "Regras de derivação, regra da cadeia, taxas relacionadas e otimização", icon: "🎢" },
+          { titulo: "Cálculo I: Integrais", desc: "Integral indefinida, Teorema Fundamental do Cálculo, substituição e áreas", icon: "∫" },
+          { titulo: "Álgebra Linear", desc: "Espaços vetoriais, base, transformações lineares e autovalores", icon: "🧊" },
+          { titulo: "Equações Diferenciais (EDOs)", desc: "EDOs separáveis, lineares de 1ª ordem e lineares de 2ª ordem", icon: "🔬" }
+        ]
+      }
+    };
+
+    let materiaTrilha = "fisica";
+    let nivelTrilha = "1em";
+    let materiaAtiva = "auto";
+    let topicoAtivo = "";
+
     let imagemBase64Atual = "";
     let etapaAtual = 1;
     let historicoPassos = [];
     let dadosRespostaAtual = null;
+    let checkpointAcertadoNoPasso = false;
+
+    // Sistema Gamificado (XP e Ofensiva salvos localmente)
+    function carregarProgressoUsuario() {
+      const xp = parseInt(localStorage.getItem("fp_xp") || "0", 10);
+      const hoje = new Date().toISOString().slice(0, 10);
+      const ultimoDia = localStorage.getItem("fp_last_day") || hoje;
+      let streak = parseInt(localStorage.getItem("fp_streak") || "1", 10);
+
+      if (ultimoDia !== hoje) {
+        const ontem = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+        streak = ultimoDia === ontem ? streak + 1 : 1;
+        localStorage.setItem("fp_streak", String(streak));
+        localStorage.setItem("fp_last_day", hoje);
+      }
+
+      document.getElementById("badgeXP").textContent = `${xp} XP`;
+      document.getElementById("badgeStreak").textContent = String(streak);
+    }
+
+    function adicionarXP(pontos) {
+      const atual = parseInt(localStorage.getItem("fp_xp") || "0", 10);
+      const novo = atual + pontos;
+      localStorage.setItem("fp_xp", String(novo));
+      localStorage.setItem("fp_last_day", new Date().toISOString().slice(0, 10));
+      document.getElementById("badgeXP").textContent = `${novo} XP`;
+    }
+
+    function renderizarTrilha() {
+      const container = document.getElementById("listaTopicosTrilha");
+      const lista = TRILHA_CURRICULAR[materiaTrilha][nivelTrilha] || [];
+      const corBorda = materiaTrilha === "fisica" ? "hover:border-[#1CB0F6]" : "hover:border-[#FF9600]";
+      const corIcone = materiaTrilha === "fisica" ? "bg-sky-100 text-sky-800" : "bg-amber-100 text-amber-800";
+
+      container.innerHTML = "";
+      lista.forEach((item) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = `btn-3d w-full bg-slate-50 hover:bg-white border-2 border-b-4 border-slate-200 ${corBorda} rounded-2xl p-3.5 text-left flex items-center gap-3 transition`;
+        card.onclick = () => abrirWorkspace(materiaTrilha, item.titulo);
+        card.innerHTML = `
+          <div class="w-11 h-11 rounded-xl ${corIcone} flex items-center justify-center text-xl shrink-0 font-bold">
+            ${item.icon}
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="font-extrabold text-sm text-slate-900 truncate">${item.titulo}</p>
+            <p class="text-xs text-slate-500 font-semibold line-clamp-1">${item.desc}</p>
+          </div>
+          <span class="text-xs font-extrabold text-slate-400">📸</span>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function selecionarMateriaTrilha(mat) {
+      materiaTrilha = mat;
+      const tabF = document.getElementById("tabTrilhaFisica");
+      const tabM = document.getElementById("tabTrilhaMatematica");
+      if (mat === "fisica") {
+        tabF.className = "px-3 py-1 rounded-lg text-xs font-extrabold bg-[#1CB0F6] text-white shadow-sm transition";
+        tabM.className = "px-3 py-1 rounded-lg text-xs font-extrabold text-slate-600 transition";
+      } else {
+        tabM.className = "px-3 py-1 rounded-lg text-xs font-extrabold bg-[#FF9600] text-white shadow-sm transition";
+        tabF.className = "px-3 py-1 rounded-lg text-xs font-extrabold text-slate-600 transition";
+      }
+      renderizarTrilha();
+    }
+
+    function selecionarNivelTrilha(nivel) {
+      nivelTrilha = nivel;
+      document.querySelectorAll(".nivel-btn").forEach((btn) => {
+        btn.className = "nivel-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 border-slate-200 bg-slate-50 text-slate-600";
+      });
+      const ativo = document.getElementById(`nivel-${nivel}`);
+      if (ativo) {
+        ativo.className = "nivel-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 border-[#16302B] bg-[#16302B] text-white";
+      }
+      renderizarTrilha();
+    }
+
+    function mudarMateriaAtiva(mat) {
+      materiaAtiva = mat;
+      document.querySelectorAll(".mat-pill").forEach((b) => {
+        b.className = "mat-pill py-2 px-2 rounded-xl text-xs font-extrabold border-2 border-slate-200 bg-white text-slate-700";
+      });
+      const selecionado = document.getElementById(`btnMat-${mat}`);
+      if (selecionado) {
+        const cor = mat === "fisica" ? "border-[#1CB0F6] bg-[#1CB0F6] text-white" : mat === "matematica" ? "border-[#FF9600] bg-[#FF9600] text-white" : "border-[#16302B] bg-[#16302B] text-white";
+        selecionado.className = `mat-pill py-2 px-2 rounded-xl text-xs font-extrabold border-2 ${cor}`;
+      }
+      atualizarBadgesContexto();
+    }
+
+    function atualizarBadgesContexto() {
+      const badgeMat = document.getElementById("badgeContextoMateria");
+      const badgeTop = document.getElementById("badgeContextoTopico");
+
+      if (materiaAtiva === "fisica") {
+        badgeMat.textContent = "Φ Física";
+        badgeMat.className = "text-xs font-extrabold px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800";
+      } else if (materiaAtiva === "matematica") {
+        badgeMat.textContent = "∑ Matemática";
+        badgeMat.className = "text-xs font-extrabold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800";
+      } else {
+        badgeMat.textContent = "Φ∑ Física & Matemática";
+        badgeMat.className = "text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800";
+      }
+
+      if (topicoAtivo) {
+        badgeTop.textContent = topicoAtivo;
+        badgeTop.classList.remove("hidden");
+      } else {
+        badgeTop.classList.add("hidden");
+      }
+    }
+
+    function abrirWorkspace(materia, topico) {
+      topicoAtivo = topico || "";
+      mudarMateriaAtiva(materia || "auto");
+      resetarCaptura();
+
+      document.getElementById("telaMenu").classList.add("hidden");
+      document.getElementById("telaWorkspace").classList.remove("hidden");
+      document.getElementById("btnVoltarMenu").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function irParaMenu() {
+      document.getElementById("telaWorkspace").classList.add("hidden");
+      document.getElementById("btnVoltarMenu").classList.add("hidden");
+      document.getElementById("telaMenu").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetarCaptura() {
+      imagemBase64Atual = "";
+      etapaAtual = 1;
+      historicoPassos = [];
+      checkpointAcertadoNoPasso = false;
+      document.getElementById("blocoAnalise").classList.add("hidden");
+      document.getElementById("btnNovaFoto").classList.add("hidden");
+      document.getElementById("barraProgressoContainer").classList.add("hidden");
+      document.getElementById("blocoCaptura").classList.remove("hidden");
+    }
 
     function renderizarTextoComMatematica(elemento, texto) {
       if (!texto) {
@@ -246,9 +655,10 @@
           historicoPassos = [];
 
           document.getElementById("previewFoto").src = dataUrl;
-          document.getElementById("telaCaptura").classList.add("hidden");
-          document.getElementById("telaAnalise").classList.remove("hidden");
-          document.getElementById("btnNovo").classList.remove("hidden");
+          document.getElementById("blocoCaptura").classList.add("hidden");
+          document.getElementById("blocoAnalise").classList.remove("hidden");
+          document.getElementById("btnNovaFoto").classList.remove("hidden");
+          document.getElementById("barraProgressoContainer").classList.remove("hidden");
 
           consultarTutor(1);
         };
@@ -258,9 +668,14 @@
     }
 
     async function consultarTutor(etapa, duvida = "") {
+      checkpointAcertadoNoPasso = false;
       document.getElementById("boxLoading").classList.remove("hidden");
       document.getElementById("boxErro").classList.add("hidden");
       document.getElementById("boxResultado").classList.add("hidden");
+
+      const pct = Math.min(95, etapa * 25);
+      document.getElementById("barraProgressoFill").style.width = `${pct}%`;
+      document.getElementById("textoProgressoPasso").textContent = `Passo ${etapa} em andamento`;
 
       try {
         const resp = await fetch("/api/analisar", {
@@ -271,7 +686,9 @@
             mimeType: "image/jpeg",
             etapaAtual: etapa,
             historicoPassos,
-            duvidaAluno: duvida
+            duvidaAluno: duvida,
+            materia: materiaAtiva,
+            topicoSelecionado: topicoAtivo
           })
         });
 
@@ -293,11 +710,11 @@
       document.getElementById("boxLoading").classList.add("hidden");
       document.getElementById("boxResultado").classList.remove("hidden");
 
-      document.getElementById("badgeTema").textContent = dados.tema || "Física";
+      document.getElementById("badgeTema").textContent = dados.tema || "Física & Matemática";
 
       const badgeStatus = document.getElementById("badgeStatus");
       badgeStatus.textContent = dados.titulo_status || "Em análise";
-      badgeStatus.className = "text-xs font-bold px-2.5 py-1 rounded-full ";
+      badgeStatus.className = "text-xs font-extrabold px-3 py-1 rounded-full ";
       if (dados.status === "caminho_certo" || dados.status === "concluido") {
         badgeStatus.className += "bg-emerald-100 text-emerald-800";
       } else if (dados.status === "ajuste_necessario") {
@@ -324,13 +741,13 @@
       listaDados.innerHTML = "";
       (dados.dados || []).forEach((item) => {
         const chip = document.createElement("span");
-        chip.className = "text-xs bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-lg font-medium";
+        chip.className = "text-xs bg-white border-2 border-slate-200 px-2.5 py-1 rounded-xl font-bold text-slate-800";
         renderizarTextoComMatematica(chip, `$${item.replace(/\$/g, "")}$`);
         listaDados.appendChild(chip);
       });
       if (dados.incognita) {
         const inc = document.createElement("span");
-        inc.className = "text-xs bg-blue-50 border border-blue-200 text-blue-800 px-2.5 py-1 rounded-lg font-bold";
+        inc.className = "text-xs bg-sky-50 border-2 border-[#1CB0F6] text-sky-900 px-2.5 py-1 rounded-xl font-extrabold";
         renderizarTextoComMatematica(inc, `$${dados.incognita.replace(/\$/g, "")}$`);
         listaDados.appendChild(inc);
       }
@@ -341,12 +758,22 @@
 
       const areaCheckpoint = document.getElementById("areaCheckpoint");
       const acoesProximo = document.getElementById("acoesProximo");
+      const bannerConcluido = document.getElementById("bannerConcluido");
       const feedback = document.getElementById("feedbackCheckpoint");
+
       feedback.classList.add("hidden");
       acoesProximo.classList.add("hidden");
+      bannerConcluido.classList.add("hidden");
 
-      if (dados.concluido || !dados.checkpoint || !dados.checkpoint.opcoes) {
+      if (dados.concluido || dados.status === "concluido") {
         areaCheckpoint.classList.add("hidden");
+        bannerConcluido.classList.remove("hidden");
+        document.getElementById("barraProgressoFill").style.width = "100%";
+        document.getElementById("textoProgressoPasso").textContent = "Concluído! +25 XP";
+        adicionarXP(25);
+      } else if (!dados.checkpoint || !dados.checkpoint.opcoes) {
+        areaCheckpoint.classList.add("hidden");
+        acoesProximo.classList.remove("hidden");
       } else {
         areaCheckpoint.classList.remove("hidden");
         renderizarTextoComMatematica(document.getElementById("perguntaCheckpoint"), dados.checkpoint.pergunta);
@@ -356,7 +783,7 @@
 
         dados.checkpoint.opcoes.forEach((opcao, idx) => {
           const btn = document.createElement("button");
-          btn.className = "w-full text-left text-sm p-3 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/50 transition font-medium";
+          btn.className = "btn-3d w-full text-left text-sm p-3.5 rounded-2xl border-2 border-b-4 border-slate-200 bg-slate-50 hover:border-[#1CB0F6] hover:bg-sky-50/50 transition font-extrabold text-slate-800";
           renderizarTextoComMatematica(btn, opcao);
           btn.onclick = () => verificarCheckpoint(idx, btn);
           opcoesDiv.appendChild(btn);
@@ -370,14 +797,19 @@
       feedback.classList.remove("hidden");
 
       if (indiceEscolhido === cp.indice_correto) {
-        botao.className = "w-full text-left text-sm p-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 font-semibold";
-        feedback.className = "text-xs p-3 rounded-xl font-medium bg-emerald-100 text-emerald-900";
-        renderizarTextoComMatematica(feedback, cp.feedback_acerto || "Correto! Próximo passo liberado.");
+        botao.className = "btn-3d w-full text-left text-sm p-3.5 rounded-2xl border-2 border-b-4 border-[#46A302] bg-emerald-50 text-emerald-950 font-extrabold";
+        feedback.className = "text-xs p-3.5 rounded-2xl font-extrabold bg-emerald-100 text-emerald-950 border-2 border-emerald-300";
+        renderizarTextoComMatematica(feedback, `🎉 ${cp.feedback_acerto || "Mandou bem! Próximo passo liberado."}`);
         document.getElementById("acoesProximo").classList.remove("hidden");
+
+        if (!checkpointAcertadoNoPasso) {
+          checkpointAcertadoNoPasso = true;
+          adicionarXP(15);
+        }
       } else {
-        botao.className = "w-full text-left text-sm p-3 rounded-xl border border-red-300 bg-red-50 text-red-800";
-        feedback.className = "text-xs p-3 rounded-xl font-medium bg-amber-100 text-amber-900";
-        renderizarTextoComMatematica(feedback, cp.feedback_erro || "Quase lá! Revise as unidades e tente outra opção.");
+        botao.className = "btn-3d w-full text-left text-sm p-3.5 rounded-2xl border-2 border-b-4 border-rose-400 bg-rose-50 text-rose-900 font-extrabold";
+        feedback.className = "text-xs p-3.5 rounded-2xl font-extrabold bg-amber-100 text-amber-950 border-2 border-amber-300";
+        renderizarTextoComMatematica(feedback, `💡 ${cp.feedback_erro || "Quase! Revise as unidades ou o sinal e tente outra opção."}`);
       }
     }
 
@@ -400,14 +832,9 @@
       consultarTutor(etapaAtual, texto);
     }
 
-    function reiniciarApp() {
-      imagemBase64Atual = "";
-      etapaAtual = 1;
-      historicoPassos = [];
-      document.getElementById("telaAnalise").classList.add("hidden");
-      document.getElementById("btnNovo").classList.add("hidden");
-      document.getElementById("telaCaptura").classList.remove("hidden");
-    }
+    // Inicialização
+    carregarProgressoUsuario();
+    renderizarTrilha();
   </script>
 </body>
 </html>
