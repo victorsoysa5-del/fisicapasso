@@ -1,5 +1,12 @@
-const CACHE_NAME = "fisicapasso-v1";
-const STATIC_ASSETS = ["/", "/index.html", "/manifest.json", "/icon-192.png", "/icon-512.png"];
+const CACHE_NAME = "fisicapasso-v3";
+const STATIC_ASSETS = [
+  "/",
+  "/index.html",
+  "/manifest.json",
+  "/icon-192.png",
+  "/icon-512.png",
+  "/icon-maskable-512.png"
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -17,11 +24,18 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
+// Network-first para sempre puxar atualizações do professor sem precisar reinstalar APK
 self.addEventListener("fetch", (event) => {
-  if (event.request.url.includes("/api/")) {
+  if (event.request.method !== "GET" || event.request.url.includes("/api/")) {
     return;
   }
   event.respondWith(
-    fetch(event.request).catch(() => caches.match(event.request))
+    fetch(event.request)
+      .then((response) => {
+        const clone = response.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        return response;
+      })
+      .catch(() => caches.match(event.request))
   );
 });

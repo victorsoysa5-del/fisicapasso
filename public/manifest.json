@@ -1,26 +1,32 @@
 {
-  "name": "FísicaPasso - Tutor de Física",
+  "name": "FísicaPasso - Física & Matemática",
   "short_name": "FísicaPasso",
-  "description": "Tutor de Física que lê fórmulas no caderno pela câmera e guia passo a passo sem dar resposta pronta.",
+  "description": "Tutor gamificado de Física e Matemática que lê fórmulas no caderno pela câmera e guia passo a passo sem dar resposta pronta.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0f172a",
-  "theme_color": "#2563eb",
+  "background_color": "#16302B",
+  "theme_color": "#16302B",
   "lang": "pt-BR",
   "icons": [
     {
       "src": "/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
