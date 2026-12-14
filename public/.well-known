@@ -1,1 +1,8 @@
-
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.fisicapasso.twa",
+        "sha256_cert_fingerprints": ["BD:77:D3:C2:31:63:96:0B:22:22:74:29:2C:9B:4E:26:D1:48:14:C4:7A:9E:F6:01:D9:C0:76:45:61:14:92:C6"]
+      }
+    }]
